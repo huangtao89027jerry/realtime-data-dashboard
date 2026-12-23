@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <title>实时数据大屏</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="dashboard-viewport">
+      <main class="screen" id="screen" aria-label="实时数据大屏">
+        <header class="topbar">
+          <div class="topbar-time" aria-label="北京时间">
+            <strong id="currentTime">--:--:--</strong>
+            <span id="currentDate">--</span>
+          </div>
+
+          <div class="brand">
+            <div class="brand-copy">
+              <h1>实时数据大屏</h1>
+              <p>REAL-TIME DATA DASHBOARD</p>
+            </div>
+          </div>
+
+          <div class="topbar-status">
+            <div class="live-status">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span>每 8 秒自动刷新</span>
+            </div>
+            <div class="refresh-meter" aria-hidden="true">
+              <span id="refreshProgress"></span>
+            </div>
+            <span class="updated-at">更新于 <strong id="lastUpdated">--:--:--</strong></span>
+            <button
+              class="fullscreen-button"
+              id="fullscreenButton"
+              type="button"
+              aria-label="全屏显示"
+              aria-pressed="false"
+              title="全屏显示"
+            >
+              <svg class="fullscreen-icon is-enter" viewBox="0 0 18 18" aria-hidden="true">
+                <path d="M3.5 7.5V3.5h4M10.5 14.5h4v-4" />
+              </svg>
+              <svg class="fullscreen-icon is-exit" viewBox="0 0 18 18" aria-hidden="true">
+                <path d="M7.5 3.5v4h-4M14.5 10.5h-4v4" />
+              </svg>
+            </button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="metrics-section" aria-labelledby="metricsTitle">
+            <div class="section-heading">
+              <div class="heading-copy">
+                <div>
+                  <h2 id="metricsTitle">当日核心指标</h2>
+                  <p>今日实时累计数据</p>
+                </div>
+              </div>
+              <div class="heading-status">
+                <span class="status-line"></span>
+                <span>数据状态正常</span>
+              </div>
+            </div>
+            <div class="metric-grid" id="metricGrid"></div>
+          </section>
+
+          <section class="charts-section" aria-labelledby="chartsTitle">
+            <div class="section-heading charts-heading">
+              <div class="heading-copy">
+                <div>
+                  <h2 id="chartsTitle">指标趋势</h2>
+                  <p id="rangeHint">近 30 日变化趋势</p>
+                </div>
+              </div>
+
+              <div class="mode-switch" role="group" aria-label="趋势统计维度">
+                <button class="mode-button is-active" type="button" data-mode="day" aria-pressed="true">
+                  按日统计
+                </button>
+                <button class="mode-button" type="button" data-mode="hour" aria-pressed="false">
+                  按小时统计
+                </button>
+              </div>
+            </div>
+            <div class="chart-grid" id="chartGrid"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+    <script src="./app.js"></script>
+  </body>
+</html>
