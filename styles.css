@@ -262,7 +262,7 @@ button {
   background: linear-gradient(90deg, var(--blue-deep), var(--blue-soft));
   transform: scaleX(0);
   transform-origin: left center;
-  animation: refreshCycle 8s linear infinite;
+  animation: refreshCycle 5s linear infinite;
 }
 
 .updated-at {
@@ -437,32 +437,9 @@ button {
   opacity: 0.54;
 }
 
-.metric-card::after {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 1px;
-  background: linear-gradient(180deg, transparent, rgba(86, 134, 255, 0.76), transparent);
-  content: "";
-  opacity: 0;
-  transform: translateX(-1px);
-  transition: opacity 0.25s ease;
-}
-
 .metric-card:hover {
   border-color: var(--border-strong);
   transform: translateY(-2px);
-}
-
-.metric-card.is-updating {
-  border-color: rgba(86, 134, 255, 0.58);
-  background: linear-gradient(145deg, rgba(31, 49, 105, 0.86), rgba(17, 28, 72, 0.9));
-}
-
-.metric-card.is-updating::after {
-  opacity: 1;
-  animation: scanAcross 0.38s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .metric-head {
@@ -531,11 +508,6 @@ button {
 
 .metric-value.is-compact {
   font-size: 51px;
-}
-
-.metric-card.is-updating .metric-value {
-  color: color-mix(in srgb, rgb(var(--metric-rgb)) 82%, #ffffff);
-  transform: translateY(-2px);
 }
 
 .metric-unit {
@@ -874,20 +846,6 @@ button {
   }
 }
 
-@keyframes scanAcross {
-  from {
-    transform: translateX(0);
-    opacity: 0;
-  }
-  25% {
-    opacity: 0.9;
-  }
-  to {
-    transform: translateX(445px);
-    opacity: 0;
-  }
-}
-
 @keyframes drawLine {
   to {
     stroke-dashoffset: 0;
@@ -916,10 +874,10 @@ button {
   }
 }
 
-@keyframes cardIn {
+@keyframes cardRiseIn {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(30px);
   }
   to {
     opacity: 1;
@@ -927,10 +885,25 @@ button {
   }
 }
 
-.metric-card,
-.chart-card {
-  animation: cardIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-  animation-delay: calc(var(--order) * 45ms);
+@keyframes cardLeaveUp {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-30px);
+  }
+}
+
+.metric-card.is-entering-up,
+.chart-card.is-entering-up {
+  animation: cardRiseIn 0.58s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.metric-card.is-leaving-up {
+  pointer-events: none;
+  animation: cardLeaveUp 0.32s cubic-bezier(0.4, 0, 0.8, 0.4) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

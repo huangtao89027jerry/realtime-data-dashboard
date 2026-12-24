@@ -1,6 +1,6 @@
 const DESIGN_WIDTH = 1920;
 const DESIGN_HEIGHT = 1080;
-const REFRESH_INTERVAL = 8000;
+const REFRESH_INTERVAL = 5000;
 const ANIMATION_DURATION = 720;
 const TIME_ZONE = "Asia/Shanghai";
 const DAILY_TREND_DAYS = 30;
@@ -13,6 +13,8 @@ const isLocalPreview =
   ["localhost", "127.0.0.1"].includes(window.location.hostname) ||
   /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(window.location.hostname);
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ENTRANCE_DELAY = reduceMotion ? 0 : 500;
+const SWAP_OUT_DURATION = reduceMotion ? 10 : 320;
 
 const ICONS = {
   signin:
@@ -170,6 +172,7 @@ const METRICS = [
 
 const state = {
   mode: "day",
+  swapping: false,
   metrics: METRICS.map((metric) => ({ ...metric, spark: [...metric.spark] })),
 };
 
@@ -295,14 +298,13 @@ function getChartData(metric, mode) {
   };
 }
 
-function createMetricCard(metric, index) {
+function createMetricCard(metric) {
   const delta = ((metric.value - metric.yesterday) / metric.yesterday) * 100;
   const isDown = delta < 0;
   const card = document.createElement("article");
   card.className = "metric-card";
   card.dataset.id = metric.id;
   card.style.setProperty("--metric-rgb", hexToRgb(metric.color));
-  card.style.setProperty("--order", index);
   card.innerHTML = `
     <div class="metric-head">
       <div class="metric-label">
@@ -425,8 +427,10 @@ function animateNumber(element, from, to, decimals, duration = ANIMATION_DURATIO
 
 function renderMetrics() {
   metricGrid.innerHTML = "";
-  state.metrics.forEach((metric, index) => {
-    metricGrid.appendChild(createMetricCard(metric, index));
+  state.metrics.forEach((metric) => {
+    const card = createMetricCard(metric);
+    card.classList.add("is-entering-up");
+    metricGrid.appendChild(card);
   });
 
   requestAnimationFrame(() => {
@@ -612,10 +616,9 @@ function buildChartSvg(metric, mode, animate) {
 function renderCharts(mode = state.mode, animate = true, initial = false) {
   chartGrid.innerHTML = "";
 
-  state.metrics.forEach((metric, index) => {
+  state.metrics.forEach((metric) => {
     const card = document.createElement("article");
-    card.className = `chart-card ${initial ? "" : "no-entry"}`;
-    card.style.setProperty("--order", index + 8);
+    card.className = `chart-card ${initial ? "is-entering-up" : "no-entry"}`;
     card.innerHTML = `
       <div class="chart-head">
         <div class="chart-title">
@@ -670,6 +673,17 @@ function randomBetween(min, max) {
 }
 
 function refreshMetrics() {
+  if (state.swapping || metricGrid.children.length === 0) {
+    return;
+  }
+
+  state.swapping = true;
+  const cards = [...metricGrid.querySelectorAll(".metric-card")];
+  cards.forEach((card) => {
+    card.classList.remove("is-entering-up");
+    card.classList.add("is-leaving-up");
+  });
+
   const previousValues = state.metrics.map((metric) => {
     const previous = metric.value;
     const increment =
@@ -684,31 +698,30 @@ function refreshMetrics() {
 
   updateTimestamp();
   restartRefreshMeter();
-  renderCharts(state.mode, false, false);
 
-  state.metrics.forEach((metric, index) => {
-    const previous = previousValues[index];
-    const column = index % 4;
-    const row = Math.floor(index / 4);
-    const delay = column * 170 + row * 60;
-
-    window.setTimeout(() => {
+  window.setTimeout(() => {
+    state.metrics.forEach((metric, index) => {
       const card = metricGrid.querySelector(`[data-id="${metric.id}"]`);
       if (!card) {
         return;
       }
 
       const valueEl = card.querySelector('[data-role="value"]');
-      card.classList.remove("is-updating");
+      card.classList.remove("is-leaving-up");
       void card.offsetWidth;
-      card.classList.add("is-updating");
-      window.setTimeout(() => card.classList.remove("is-updating"), 380);
+      card.classList.add("is-entering-up");
+      window.setTimeout(() => card.classList.remove("is-entering-up"), 620);
 
-      animateNumber(valueEl, previous, metric.value, metric.decimals);
+      animateNumber(valueEl, previousValues[index], metric.value, metric.decimals, 620);
       updateDelta(card, metric);
       renderSparkline(metric);
-    }, delay);
-  });
+    });
+
+    renderCharts(state.mode, false, false);
+    window.setTimeout(() => {
+      state.swapping = false;
+    }, 620);
+  }, SWAP_OUT_DURATION);
 }
 
 function switchMode(mode) {
@@ -728,8 +741,6 @@ function switchMode(mode) {
 
 function startDashboard() {
   fitScreen();
-  renderMetrics();
-  renderCharts("day", true, true);
   updateClock();
   updateTimestamp();
 
@@ -743,6 +754,10 @@ function startDashboard() {
 
   window.setInterval(updateClock, 1000);
   window.setInterval(refreshMetrics, REFRESH_INTERVAL);
+  window.setTimeout(() => {
+    renderMetrics();
+    renderCharts("day", true, true);
+  }, ENTRANCE_DELAY);
   if (isLocalPreview) {
     startHotReload();
   }
